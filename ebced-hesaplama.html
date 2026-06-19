@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Metafizik İnceleme - Yusuf Demirci | Ebced Hesaplama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a0e1a; --navy-deep:#050710; --card:#121729; --card2:#161d33;
+  --gold:#c9a449; --gold-bright:#e8c468; --ink:#e9e6dc; --ink-muted:#8d93a8;
+  --line:rgba(201,164,73,0.16);
+  --display:'Cormorant Garamond',Georgia,serif; --body:'Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:radial-gradient(circle at 25% 10%,#15203a,var(--navy-deep) 65%);color:var(--ink);font-family:var(--body);min-height:100vh;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:760px;margin:0 auto;padding:40px 18px 80px;}
+.logo{font-family:var(--display);font-size:34px;color:var(--gold-bright);text-align:center;font-weight:700;}
+.brand-top{text-align:center;color:var(--ink-muted);font-size:12px;letter-spacing:2.5px;font-weight:600;margin-bottom:6px;}
+.brand-name{text-align:center;font-family:var(--display);font-size:26px;font-weight:700;color:var(--ink);letter-spacing:1px;margin-bottom:18px;position:relative;padding-bottom:14px;}
+.brand-name::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.sub{text-align:center;color:var(--ink-muted);font-size:13.5px;margin-bottom:34px;letter-spacing:.3px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px;}
+.field-label{font-size:12.5px;color:var(--ink-muted);font-weight:600;display:block;margin-bottom:6px;}
+input[type=text]{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:13px 14px;font-size:16px;outline:none;}
+input[type=text]:focus{border-color:var(--gold);}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:1;}
+.seg button{flex:1;background:var(--card2);border:none;color:var(--ink-muted);padding:10px;font-size:13px;font-weight:600;cursor:pointer;}
+.seg button.active{background:linear-gradient(135deg,var(--gold),#b08d3a);color:#15110a;}
+.btn-main{width:100%;margin-top:18px;padding:14px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold),#b08d3a);color:#15110a;font-weight:700;font-size:15px;cursor:pointer;}
+.btn-main:active{transform:scale(0.99);}
+#result{display:none;}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;}
+.stat .num{font-family:var(--display);font-size:28px;color:var(--gold-bright);font-weight:700;}
+.stat .lbl{font-size:11.5px;color:var(--ink-muted);margin-top:2px;}
+.detail-title{font-family:var(--display);font-size:18px;color:var(--gold-bright);font-weight:600;margin:0 0 8px;}
+.detail-body{font-size:14px;line-height:1.6;color:var(--ink);}
+.muted{color:var(--ink-muted);font-size:12.5px;}
+.letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.letter-chip{background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13px;font-family:var(--mono);}
+.letter-chip b{color:var(--gold-bright);}
+.disclaimer{font-size:11.5px;color:var(--ink-muted);text-align:center;margin-top:24px;line-height:1.6;}
+.footer-note{margin-top:6px;font-size:11.5px;color:#5d6178;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand-top">METAFİZİK İNCELEME</div>
+  <div class="brand-name">YUSUF DEMİRCİ</div>
+  <div class="logo">Ebced Hesaplama</div>
+  <div class="sub">İSİM · EBCED DEĞERİ · ZİKİR · GÜN VE SAAT</div>
+
+  <div class="card">
+    <label class="field-label">İsim (Türkçe yazabilirsiniz)</label>
+    <input type="text" id="nameInput" placeholder="Örn: Mehmet, Ayşe, Muhammed bin Ali..." autocomplete="off" />
+    <div class="row">
+      <div class="seg" id="systemSeg">
+        <button data-val="kebir" class="active">Büyük Ebced</button>
+        <button data-val="sagir">Küçük Ebced</button>
+      </div>
+    </div>
+    <button class="btn-main" id="calcBtn">Hesapla</button>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <div class="stat-row">
+        <div class="stat"><div class="num" id="totalVal">0</div><div class="lbl">Ebced Değeri</div></div>
+        <div class="stat"><div class="num" id="reducedVal">0</div><div class="lbl">İndirgenmiş Değer</div></div>
+      </div>
+      <div class="letters" id="lettersBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="detail-title">✦ Çekilecek Zikir</div>
+      <div class="detail-body" id="zikirBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="detail-title">▦ Uygun Gün</div>
+      <div class="detail-body" id="dayBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="detail-title">◷ Uygun Saat</div>
+      <div class="detail-body" id="hourBox"></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Bu sonuçlar geleneksel ilm-i ebced yöntemine göre hesaplanan kültürel/manevi bir rehberdir.
+    Kaynaktan kaynağa yöntem farklılıkları olabilir; kesin bir hüküm niteliği taşımaz.
+  </div>
+  <div class="footer-note">Harfler isteğe bağlı yaklaşık Arapça karşılıklarına çevrilerek hesaplanır.</div>
+</div>
+
+<script>
+// ----- Ebced (Abjad) değer tabloları -----
+const KEBIR = {
+  'ا':1,'ب':2,'ج':3,'د':4,'ه':5,'و':6,'ز':7,'ح':8,'ط':9,'ي':10,
+  'ك':20,'ل':30,'م':40,'ن':50,'س':60,'ع':70,'ف':80,'ص':90,
+  'ق':100,'ر':200,'ش':300,'ت':400,'ث':500,'خ':600,'ذ':700,'ض':800,'ظ':900,'غ':1000
+};
+// Küçük Ebced (Sagir): değerler 1-28 arası harf sırasına göre (basamak indirgenmeden)
+const SAGIR_ORDER = ['ا','ب','ج','د','ه','و','ز','ح','ط','ي','ك','ل','م','ن','س','ع','ف','ص','ق','ر','ش','ت','ث','خ','ذ','ض','ظ','غ'];
+const SAGIR = {};
+SAGIR_ORDER.forEach((ch,i)=> SAGIR[ch] = (i % 9) + 1 + Math.floor(i/9)*0); // basit ardışık küçültme aşağıda override edilecek
+// Küçük ebcedde gerçek pratik: harfin büyük ebced değerinin rakamlarının toplanmasıyla 1-9 arası indirgenir; o yüzden asıl hesaplamada KEBIR kullanılıp sonra indirgenecek.
+
+// Türkçe -> Arapça yaklaşık harf çevirisi
+const TR_TO_AR = {
+  'a':'ا','b':'ب','c':'ج','ç':'ج','d':'د','e':'ه','f':'ف','g':'ك','ğ':'',
+  'h':'ح','ı':'ا','i':'ي','î':'ي','j':'ج','k':'ك','l':'ل','m':'م','n':'ن',
+  'o':'و','ö':'و','p':'ب','q':'ق','r':'ر','s':'س','ş':'ش','t':'ت','u':'و',
+  'ü':'و','v':'و','w':'و','x':'ك','y':'ي','z':'ز',' ':''
+};
+
+function transliterate(name){
+  const lower = name.toLocaleLowerCase('tr-TR');
+  const arr = [];
+  for(const ch of lower){
+    if (TR_TO_AR.hasOwnProperty(ch)) {
+      const ar = TR_TO_AR[ch];
+      if (ar) arr.push(ar);
+    } else if (KEBIR.hasOwnProperty(ch)) {
+      arr.push(ch); // zaten arapça harf girilmişse direkt kullan
+    }
+  }
+  return arr;
+}
+
+function digitSumReduce(n){
+  while(n > 9){
+    n = String(n).split('').reduce((a,d)=>a+parseInt(d,10),0);
+  }
+  return n;
+}
+
+// ----- 99 Esma-ül Hüsna (kısa anlamlarla) -----
+const ESMA = [
+ ['Allah','Eşi ve benzeri olmayan, bütün isim ve sıfatları kendinde toplayan yüce zat'],
+ ['Er-Rahmân','Tüm yaratılmışlara karşılıksız merhamet eden'],
+ ['Er-Rahîm','Kullarına özel rahmetiyle muamele eden'],
+ ['El-Melik','Mülkün ve kâinatın gerçek sahibi, mutlak hükümdar'],
+ ['El-Kuddûs','Her türlü eksiklik ve kusurdan uzak, tertemiz olan'],
+ ['Es-Selâm','Her türlü tehlikeden kullarını kurtarıp esenliğe çıkaran'],
+ ['El-Mü\'min','Güven ve emniyet veren, kullarına korkudan emin kılan'],
+ ['El-Müheymin','Her şeyi görüp gözeten, koruyup denetleyen'],
+ ['El-Azîz','Karşı durulamaz güç ve şerefe sahip olan'],
+ ['El-Cebbâr','İradesini her durumda yürüten, eksikleri tamamlayan'],
+ ['El-Mütekebbir','Büyüklüğünde eşi olmayan, ulu'],
+ ['El-Hâlık','Her şeyi yoktan var eden'],
+ ['El-Bâri','Var ettiklerini kusursuz ve uyumlu yaratan'],
+ ['El-Musavvir','Yarattıklarına şekil ve özellik veren'],
+ ['El-Gaffâr','Günahları tekrar tekrar bağışlayan'],
+ ['El-Kahhâr','Karşı koyanları kahreden, mutlak galip'],
+ ['El-Vehhâb','Karşılıksız çok bağışta bulunan'],
+ ['Er-Rezzâk','Tüm canlıların rızkını veren'],
+ ['El-Fettâh','Hayır kapılarını ve zorlukları açan'],
+ ['El-Alîm','Her şeyi en ince ayrıntısına kadar bilen'],
+ ['El-Kâbıd','Dilediğinde daraltan, kısan'],
+ ['El-Bâsit','Dilediğinde genişleten, bollaştıran'],
+ ['El-Hâfıd','Dilediğini alçaltan'],
+ ['Er-Râfi','Dilediğini yücelten'],
+ ['El-Muizz','Dilediğine izzet veren, şereflendiren'],
+ ['El-Müzill','Dilediğini alçaltan, zelil kılan'],
+ ['Es-Semî','Her sesi ve sözü işiten'],
+ ['El-Basîr','Her şeyi gören'],
+ ['El-Hakem','Mutlak adaletle hükmeden'],
+ ['El-Adl','Tam adaletli olan'],
+ ['El-Latîf','İncelikleri bilen, lütufkâr'],
+ ['El-Habîr','Her şeyin iç yüzünden haberdar olan'],
+ ['El-Halîm','Hemen cezalandırmayan, yumuşak davranan'],
+ ['El-Azîm','Büyüklüğü sınırsız olan'],
+ ['El-Gafûr','Çok bağışlayıcı'],
+ ['Eş-Şekûr','Az amele çok mükâfat veren'],
+ ['El-Aliyy','Yüceliği her şeyin üstünde olan'],
+ ['El-Kebîr','Büyüklükte eşsiz olan'],
+ ['El-Hafîz','Koruyup gözeten'],
+ ['El-Mukît','Her şeyin rızkını ve gücünü takdir eden'],
+ ['El-Hasîb','Yeterli, hesap soran'],
+ ['El-Celîl','Azamet ve büyüklük sahibi'],
+ ['El-Kerîm','Çok cömert, ikram sahibi'],
+ ['Er-Rakîb','Her şeyi gözetip izleyen'],
+ ['El-Mucîb','Dua edenlere karşılık veren'],
+ ['El-Vâsi','İlmi ve rahmeti her şeyi kuşatan'],
+ ['El-Hakîm','Her işi hikmetle yapan'],
+ ['El-Vedûd','Çok seven ve sevilen'],
+ ['El-Mecîd','Şanı ve şerefi yüce olan'],
+ ['El-Bâis','Ölüleri diriltip yeniden kaldıran'],
+ ['Eş-Şehîd','Her şeye şahit olan'],
+ ['El-Hak','Varlığı değişmez gerçek olan'],
+ ['El-Vekîl','Kullarının işlerini üstlenen'],
+ ['El-Kaviyy','Sınırsız güç sahibi'],
+ ['El-Metîn','Gücü ve kudreti sarsılmaz olan'],
+ ['El-Veliyy','Dostlarına yardım eden, koruyan'],
+ ['El-Hamîd','Övgüye en çok layık olan'],
+ ['El-Muhsî','Her şeyi sayıp bilen'],
+ ['El-Mübdi','Varlıkları ilk olarak yaratan'],
+ ['El-Muîd','Yarattıklarını yeniden var eden'],
+ ['El-Muhyî','Can veren, dirilten'],
+ ['El-Mümît','Ölümü yaratan'],
+ ['El-Hayy','Gerçek ve ebedî hayat sahibi'],
+ ['El-Kayyûm','Varlığı kendinden olan, her şeyi ayakta tutan'],
+ ['El-Vâcid','İstediğini bulan, hiçbir şeye muhtaç olmayan'],
+ ['El-Mâcid','Şan ve şeref sahibi, cömert'],
+ ['El-Vâhid','Bir ve eşsiz olan'],
+ ['Es-Samed','Hiçbir şeye ihtiyacı olmayan, herkesin kendisine muhtaç olduğu'],
+ ['El-Kâdir','Her şeye gücü yeten'],
+ ['El-Muktedir','Kudretiyle her şeyi dilediği gibi yapan'],
+ ['El-Mukaddim','Dilediğini öne alan'],
+ ['El-Muahhir','Dilediğini geri bırakan'],
+ ['El-Evvel','Varlığının başlangıcı olmayan, ilk'],
+ ['El-Âhir','Varlığının sonu olmayan, son'],
+ ['Ez-Zâhir','Varlığı apaçık delillerle bilinen'],
+ ['El-Bâtın','Zatının hakikati akılla kavranamayan, gizli'],
+ ['El-Vâlî','Bütün kâinatı yöneten'],
+ ['El-Müteâlî','Her şeyden yüce ve uzak olan'],
+ ['El-Berr','İyilik ve lütuf sahibi'],
+ ['Et-Tevvâb','Tövbeleri çok kabul eden'],
+ ['El-Müntekım','Zalimlerden hesap soran'],
+ ['El-Afüvv','Affı çok bol olan'],
+ ['Er-Raûf','Çok şefkatli, esirgeyici'],
+ ['Mâlik-ül Mülk','Mülkün gerçek ve tek sahibi'],
+ ['Zü\'l-Celâli ve\'l İkrâm','Hem yücelik hem ikram sahibi'],
+ ['El-Muksit','Adaleti tam yerine getiren'],
+ ['El-Câmi','Dağınık şeyleri bir araya toplayan'],
+ ['El-Ganî','Hiçbir şeye ihtiyacı olmayan, sonsuz zengin'],
+ ['El-Muğnî','Dilediğini zengin eden'],
+ ['El-Mâni','Zarar verecek şeyleri önleyen'],
+ ['Ed-Dârr','Zarar verecek şeyleri de yaratan'],
+ ['En-Nâfi','Fayda veren şeyleri yaratan'],
+ ['En-Nûr','Âlemleri nurlandıran, hidayet kaynağı'],
+ ['El-Hâdî','Doğru yola ileten'],
+ ['El-Bedî','Eşi ve örneği olmadan yaratan'],
+ ['El-Bâkî','Varlığı sonsuza dek süren'],
+ ['El-Vâris','Her şeyin asıl ve son sahibi'],
+ ['Er-Reşîd','Doğru yolu gösteren, irşad eden'],
+ ['Es-Sabûr','Çok sabırlı, ceza vermekte acele etmeyen'],
+];
+
+function pickEsma(total){
+  const idx = total % 99;
+  return ESMA[idx === 0 ? 98 : idx - 1];
+}
+
+const DAYS = [
+ {name:'Pazar', planet:'Güneş', tavsiye:'Şeref, makam ve liderlikle ilgili niyetler için uygundur.'},
+ {name:'Pazartesi', planet:'Ay', tavsiye:'Duygusal denge, aile ve iç huzur niyetleri için uygundur.'},
+ {name:'Salı', planet:'Merih (Mars)', tavsiye:'Güç, cesaret ve mücadele gerektiren işler için uygundur.'},
+ {name:'Çarşamba', planet:'Merkür', tavsiye:'İlim, öğrenme, yazışma ve iletişim için uygundur.'},
+ {name:'Perşembe', planet:'Müşteri (Jüpiter)', tavsiye:'Bereket, genişleme ve hayırlı işler için uygundur.'},
+ {name:'Cuma', planet:'Zühre (Venüs)', tavsiye:'Sevgi, sülh ve gönül işleri için en faziletli gündür.'},
+ {name:'Cumartesi', planet:'Zühal (Satürn)', tavsiye:'Sabır, korunma ve zor işlerin üstesinden gelme niyetleri için uygundur.'},
+];
+
+const HOURS = [
+ {label:'Gece yarısından sonraki ilk saatler (00:00–02:00)', tavsiye:'Tefekkür, tövbe ve sükûnet zikirleri için uygundur.'},
+ {label:'Seher vakti (02:00–05:00)', tavsiye:'Kabul vaktine yakın olduğu için dua ve zikir en faziletli saatlerdendir.'},
+ {label:'Sabah (05:00–08:00)', tavsiye:'Güne başlarken bereket ve rızık niyetiyle uygundur.'},
+ {label:'Kuşluk vakti (08:00–11:00)', tavsiye:'İş, ilim ve hareket gerektiren niyetler için uygundur.'},
+ {label:'Öğleye yakın (11:00–13:00)', tavsiye:'Denge ve karar verme niyetleri için uygundur.'},
+ {label:'Öğleden sonra (13:00–16:00)', tavsiye:'Sabır ve devamlılık isteyen niyetler için uygundur.'},
+ {label:'İkindi sonrası (16:00–18:00)', tavsiye:'Şükür ve hamd içerikli zikirler için uygundur.'},
+ {label:'Akşam (18:00–20:00)', tavsiye:'Gönül yumuşaması ve sevgi niyetleri için uygundur.'},
+ {label:'Yatsı vakti (20:00–22:00)', tavsiye:'Koruma ve esenlik niyetleri için uygundur.'},
+ {label:'Gece (22:00–00:00)', tavsiye:'Huzur, sükûnet ve teslimiyet zikirleri için uygundur.'},
+];
+
+document.querySelectorAll('#systemSeg button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#systemSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+document.getElementById('calcBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('nameInput').value.trim();
+  if(!name){ alert('Lütfen bir isim girin.'); return; }
+  const system = document.querySelector('#systemSeg button.active').dataset.val;
+
+  const letters = transliterate(name);
+  if(letters.length === 0){ alert('İsim harflerden hesaplanamadı, lütfen tekrar deneyin.'); return; }
+
+  let total = 0;
+  const chips = [];
+  letters.forEach(ch=>{
+    const val = KEBIR[ch] || 0;
+    total += val;
+    chips.push({ch, val});
+  });
+
+  let displayTotal = total;
+  if(system === 'sagir'){
+    displayTotal = digitSumReduce(total);
+  }
+
+  const reduced = digitSumReduce(total);
+
+  document.getElementById('totalVal').textContent = displayTotal;
+  document.getElementById('reducedVal').textContent = reduced;
+
+  const lettersBox = document.getElementById('lettersBox');
+  lettersBox.innerHTML = '';
+  chips.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = 'letter-chip';
+    div.innerHTML = c.ch + ' <b>' + c.val + '</b>';
+    lettersBox.appendChild(div);
+  });
+
+  const esma = pickEsma(total);
+  document.getElementById('zikirBox').innerHTML =
+    '<b style="color:var(--gold-bright);font-size:16px;">' + esma[0] + '</b><br>' +
+    '<span class="muted">' + esma[1] + '</span><br><br>' +
+    'Bu ismi günlük olarak <b>' + total + '</b> defa veya kolayınıza gelen bir sayıda (örn. 33, 99) zikretmeniz tavsiye edilir.';
+
+  const day = DAYS[total % 7];
+  document.getElementById('dayBox').innerHTML =
+    '<b style="color:var(--gold-bright);">' + day.name + '</b> <span class="muted">(' + day.planet + ' günü)</span><br>' + day.tavsiye;
+
+  const hour = HOURS[total % 10];
+  document.getElementById('hourBox').innerHTML =
+    '<b style="color:var(--gold-bright);">' + hour.label + '</b><br>' + hour.tavsiye;
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+document.getElementById('nameInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('calcBtn').click();
+});
+</script>
+</body>
+</html>
