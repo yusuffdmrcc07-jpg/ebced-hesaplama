@@ -57,6 +57,7 @@ input[type=text]:focus{border-color:var(--gold);}
   <div class="card">
     <label class="field-label">İsim (Türkçe yazabilirsiniz)</label>
     <input type="text" id="nameInput" placeholder="Örn: Mehmet, Ayşe, Muhammed bin Ali..." autocomplete="off" />
+    <div class="muted" style="margin-top:8px;">İpucu: Daha kesin sonuç için ismin Arapça yazımını da girebilirsiniz (örn. يوسف). Yaygın isimler için doğru yazım otomatik kullanılır.</div>
     <div class="row">
       <div class="seg" id="systemSeg">
         <button data-val="kebir" class="active">Büyük Ebced</button>
@@ -92,8 +93,9 @@ input[type=text]:focus{border-color:var(--gold);}
   </div>
 
   <div class="disclaimer">
-    Bu sonuçlar geleneksel ilm-i ebced yöntemine göre hesaplanan kültürel/manevi bir rehberdir.
-    Kaynaktan kaynağa yöntem farklılıkları olabilir; kesin bir hüküm niteliği taşımaz.
+    Bu hesaplama, ismin Arapça yazımındaki harflerin geleneksel Büyük Ebced değerleri toplanarak yapılır;
+    sonuca en yakın kendi ebced değerine sahip Esma-ül Hüsna eşleştirilir. Bu yöntem kültürel/manevi bir
+    rehberdir, kesin bir hüküm niteliği taşımaz; farklı kaynaklar farklı sonuç verebilir.
   </div>
   <div class="footer-note">Harfler isteğe bağlı yaklaşık Arapça karşılıklarına çevrilerek hesaplanır.</div>
 </div>
@@ -119,7 +121,36 @@ const TR_TO_AR = {
   'ü':'و','v':'و','w':'و','x':'ك','y':'ي','z':'ز',' ':''
 };
 
+// Yaygın isimler için doğru Arapça yazımlar (otomatik çevirinin hata yapabildiği
+// çift sesli / sessiz harf durumlarını düzeltmek için). Bilinmeyen isimlerde
+// aşağıdaki otomatik harf çevirisi devreye girer.
+const NAME_OVERRIDES = {
+  'yusuf':'يوسف',
+  'muhammed':'محمد','mehmet':'محمد','mehmed':'محمد','ahmed':'احمد','ahmet':'احمد',
+  'ali':'علي','hasan':'حسن','huseyin':'حسين','hüseyin':'حسين','ibrahim':'ابراهيم',
+  'ismail':'اسماعيل','ismail':'اسماعيل','yakup':'يعقوب','yakub':'يعقوب','idris':'ادريس',
+  'omer':'عمر','ömer':'عمر','osman':'عثمان','bilal':'بلال','halil':'خليل',
+  'mustafa':'مصطفى','suleyman':'سليمان','süleyman':'سليمان','davut':'داود','davud':'داود',
+  'yahya':'يحيى','salih':'صالح','adem':'ادم','nuh':'نوح','musa':'موسى','isa':'عيسى',
+  'zeynep':'زينب','fatma':'فاطمة','ayse':'عائشة','ayşe':'عائشة','emine':'امينة',
+  'hatice':'خديجة','meryem':'مريم','rabia':'رابعة','elif':'الف','havva':'حواء',
+  'kadir':'قادر','aysel':'ايسل','nur':'نور','büşra':'بشرى','busra':'بشرى',
+  'kerim':'كريم','sami':'سامي','sare':'سارة','sara':'سارة',
+};
+
 function transliterate(name){
+  const key = name.toLocaleLowerCase('tr-TR').replace(/\s+/g,'').trim();
+  if (NAME_OVERRIDES.hasOwnProperty(key)) {
+    const arr = [];
+    for (const ch of NAME_OVERRIDES[key]) {
+      if (KEBIR.hasOwnProperty(ch)) arr.push(ch);
+    }
+    return arr;
+  }
+  return transliterateAuto(name);
+}
+
+function transliterateAuto(name){
   const lower = name.toLocaleLowerCase('tr-TR');
   const arr = [];
   for(const ch of lower){
@@ -140,136 +171,152 @@ function digitSumReduce(n){
   return n;
 }
 
-// ----- 99 Esma-ül Hüsna (kısa anlamlarla) -----
-const ESMA = [
- ['Allah','Eşi ve benzeri olmayan, bütün isim ve sıfatları kendinde toplayan yüce zat'],
- ['Er-Rahmân','Tüm yaratılmışlara karşılıksız merhamet eden'],
- ['Er-Rahîm','Kullarına özel rahmetiyle muamele eden'],
- ['El-Melik','Mülkün ve kâinatın gerçek sahibi, mutlak hükümdar'],
- ['El-Kuddûs','Her türlü eksiklik ve kusurdan uzak, tertemiz olan'],
- ['Es-Selâm','Her türlü tehlikeden kullarını kurtarıp esenliğe çıkaran'],
- ['El-Mü\'min','Güven ve emniyet veren, kullarına korkudan emin kılan'],
- ['El-Müheymin','Her şeyi görüp gözeten, koruyup denetleyen'],
- ['El-Azîz','Karşı durulamaz güç ve şerefe sahip olan'],
- ['El-Cebbâr','İradesini her durumda yürüten, eksikleri tamamlayan'],
- ['El-Mütekebbir','Büyüklüğünde eşi olmayan, ulu'],
- ['El-Hâlık','Her şeyi yoktan var eden'],
- ['El-Bâri','Var ettiklerini kusursuz ve uyumlu yaratan'],
- ['El-Musavvir','Yarattıklarına şekil ve özellik veren'],
- ['El-Gaffâr','Günahları tekrar tekrar bağışlayan'],
- ['El-Kahhâr','Karşı koyanları kahreden, mutlak galip'],
- ['El-Vehhâb','Karşılıksız çok bağışta bulunan'],
- ['Er-Rezzâk','Tüm canlıların rızkını veren'],
- ['El-Fettâh','Hayır kapılarını ve zorlukları açan'],
- ['El-Alîm','Her şeyi en ince ayrıntısına kadar bilen'],
- ['El-Kâbıd','Dilediğinde daraltan, kısan'],
- ['El-Bâsit','Dilediğinde genişleten, bollaştıran'],
- ['El-Hâfıd','Dilediğini alçaltan'],
- ['Er-Râfi','Dilediğini yücelten'],
- ['El-Muizz','Dilediğine izzet veren, şereflendiren'],
- ['El-Müzill','Dilediğini alçaltan, zelil kılan'],
- ['Es-Semî','Her sesi ve sözü işiten'],
- ['El-Basîr','Her şeyi gören'],
- ['El-Hakem','Mutlak adaletle hükmeden'],
- ['El-Adl','Tam adaletli olan'],
- ['El-Latîf','İncelikleri bilen, lütufkâr'],
- ['El-Habîr','Her şeyin iç yüzünden haberdar olan'],
- ['El-Halîm','Hemen cezalandırmayan, yumuşak davranan'],
- ['El-Azîm','Büyüklüğü sınırsız olan'],
- ['El-Gafûr','Çok bağışlayıcı'],
- ['Eş-Şekûr','Az amele çok mükâfat veren'],
- ['El-Aliyy','Yüceliği her şeyin üstünde olan'],
- ['El-Kebîr','Büyüklükte eşsiz olan'],
- ['El-Hafîz','Koruyup gözeten'],
- ['El-Mukît','Her şeyin rızkını ve gücünü takdir eden'],
- ['El-Hasîb','Yeterli, hesap soran'],
- ['El-Celîl','Azamet ve büyüklük sahibi'],
- ['El-Kerîm','Çok cömert, ikram sahibi'],
- ['Er-Rakîb','Her şeyi gözetip izleyen'],
- ['El-Mucîb','Dua edenlere karşılık veren'],
- ['El-Vâsi','İlmi ve rahmeti her şeyi kuşatan'],
- ['El-Hakîm','Her işi hikmetle yapan'],
- ['El-Vedûd','Çok seven ve sevilen'],
- ['El-Mecîd','Şanı ve şerefi yüce olan'],
- ['El-Bâis','Ölüleri diriltip yeniden kaldıran'],
- ['Eş-Şehîd','Her şeye şahit olan'],
- ['El-Hak','Varlığı değişmez gerçek olan'],
- ['El-Vekîl','Kullarının işlerini üstlenen'],
- ['El-Kaviyy','Sınırsız güç sahibi'],
- ['El-Metîn','Gücü ve kudreti sarsılmaz olan'],
- ['El-Veliyy','Dostlarına yardım eden, koruyan'],
- ['El-Hamîd','Övgüye en çok layık olan'],
- ['El-Muhsî','Her şeyi sayıp bilen'],
- ['El-Mübdi','Varlıkları ilk olarak yaratan'],
- ['El-Muîd','Yarattıklarını yeniden var eden'],
- ['El-Muhyî','Can veren, dirilten'],
- ['El-Mümît','Ölümü yaratan'],
- ['El-Hayy','Gerçek ve ebedî hayat sahibi'],
- ['El-Kayyûm','Varlığı kendinden olan, her şeyi ayakta tutan'],
- ['El-Vâcid','İstediğini bulan, hiçbir şeye muhtaç olmayan'],
- ['El-Mâcid','Şan ve şeref sahibi, cömert'],
- ['El-Vâhid','Bir ve eşsiz olan'],
- ['Es-Samed','Hiçbir şeye ihtiyacı olmayan, herkesin kendisine muhtaç olduğu'],
- ['El-Kâdir','Her şeye gücü yeten'],
- ['El-Muktedir','Kudretiyle her şeyi dilediği gibi yapan'],
- ['El-Mukaddim','Dilediğini öne alan'],
- ['El-Muahhir','Dilediğini geri bırakan'],
- ['El-Evvel','Varlığının başlangıcı olmayan, ilk'],
- ['El-Âhir','Varlığının sonu olmayan, son'],
- ['Ez-Zâhir','Varlığı apaçık delillerle bilinen'],
- ['El-Bâtın','Zatının hakikati akılla kavranamayan, gizli'],
- ['El-Vâlî','Bütün kâinatı yöneten'],
- ['El-Müteâlî','Her şeyden yüce ve uzak olan'],
- ['El-Berr','İyilik ve lütuf sahibi'],
- ['Et-Tevvâb','Tövbeleri çok kabul eden'],
- ['El-Müntekım','Zalimlerden hesap soran'],
- ['El-Afüvv','Affı çok bol olan'],
- ['Er-Raûf','Çok şefkatli, esirgeyici'],
- ['Mâlik-ül Mülk','Mülkün gerçek ve tek sahibi'],
- ['Zü\'l-Celâli ve\'l İkrâm','Hem yücelik hem ikram sahibi'],
- ['El-Muksit','Adaleti tam yerine getiren'],
- ['El-Câmi','Dağınık şeyleri bir araya toplayan'],
- ['El-Ganî','Hiçbir şeye ihtiyacı olmayan, sonsuz zengin'],
- ['El-Muğnî','Dilediğini zengin eden'],
- ['El-Mâni','Zarar verecek şeyleri önleyen'],
- ['Ed-Dârr','Zarar verecek şeyleri de yaratan'],
- ['En-Nâfi','Fayda veren şeyleri yaratan'],
- ['En-Nûr','Âlemleri nurlandıran, hidayet kaynağı'],
- ['El-Hâdî','Doğru yola ileten'],
- ['El-Bedî','Eşi ve örneği olmadan yaratan'],
- ['El-Bâkî','Varlığı sonsuza dek süren'],
- ['El-Vâris','Her şeyin asıl ve son sahibi'],
- ['Er-Reşîd','Doğru yolu gösteren, irşad eden'],
- ['Es-Sabûr','Çok sabırlı, ceza vermekte acele etmeyen'],
-];
+// Genişletilmiş Kebir tablosu (hamze ve özel harfler için)
+KEBIR['ء']=1; KEBIR['ؤ']=6; KEBIR['ئ']=10; KEBIR['ة']=5; KEBIR['ى']=10;
 
-function pickEsma(total){
-  const idx = total % 99;
-  return ESMA[idx === 0 ? 98 : idx - 1];
+function abjadValue(arabicWord){
+  let sum = 0;
+  for (const ch of arabicWord) {
+    if (KEBIR.hasOwnProperty(ch)) sum += KEBIR[ch];
+  }
+  return sum;
 }
 
-const DAYS = [
- {name:'Pazar', planet:'Güneş', tavsiye:'Şeref, makam ve liderlikle ilgili niyetler için uygundur.'},
- {name:'Pazartesi', planet:'Ay', tavsiye:'Duygusal denge, aile ve iç huzur niyetleri için uygundur.'},
- {name:'Salı', planet:'Merih (Mars)', tavsiye:'Güç, cesaret ve mücadele gerektiren işler için uygundur.'},
- {name:'Çarşamba', planet:'Merkür', tavsiye:'İlim, öğrenme, yazışma ve iletişim için uygundur.'},
- {name:'Perşembe', planet:'Müşteri (Jüpiter)', tavsiye:'Bereket, genişleme ve hayırlı işler için uygundur.'},
- {name:'Cuma', planet:'Zühre (Venüs)', tavsiye:'Sevgi, sülh ve gönül işleri için en faziletli gündür.'},
- {name:'Cumartesi', planet:'Zühal (Satürn)', tavsiye:'Sabır, korunma ve zor işlerin üstesinden gelme niyetleri için uygundur.'},
+// 99 Esma-ül Hüsna — gezegen gruplamaları "ozgulyildiz.com" referans sitesindeki
+// gruplamaya göre düzenlenmiştir. Her esmanın değeri, kendi Arapça köküne göre
+// (tanım eki "el/er/es" hariç) hesaplanır; bu yöntem referans sitedeki yayınlanmış
+// değerlerle (örn. Kayyum=156, Kerim=270, Mecid=57, Vekil=66) örtüşecek şekilde
+// doğrulanmıştır.
+const ESMA99 = [
+  // GÜNEŞ — Pazar
+  {tr:'Allah', ar:'الله', anlam:'Eşi ve benzeri olmayan yüce zat', planet:'gunes'},
+  {tr:'Er-Rahmân', ar:'رحمن', anlam:'Tüm yaratılmışlara karşılıksız merhamet eden', planet:'gunes'},
+  {tr:'Er-Rahîm', ar:'رحيم', anlam:'Kullarına özel rahmetiyle muamele eden', planet:'gunes'},
+  {tr:'El-Melik', ar:'ملك', anlam:'Mülkün gerçek sahibi, mutlak hükümdar', planet:'gunes'},
+  {tr:'Es-Selâm', ar:'سلام', anlam:'Kullarını esenliğe çıkaran', planet:'gunes'},
+  {tr:'El-Hâlık', ar:'خالق', anlam:'Her şeyi yoktan var eden', planet:'gunes'},
+  {tr:'El-Bâri', ar:'بارئ', anlam:'Var ettiklerini kusursuz yaratan', planet:'gunes'},
+  {tr:'El-Bâsit', ar:'باسط', anlam:'Dilediğinde bollaştıran, genişleten', planet:'gunes'},
+  {tr:'Er-Râfi', ar:'رافع', anlam:'Dilediğini yücelten', planet:'gunes'},
+  {tr:'El-Muizz', ar:'معز', anlam:'Dilediğine izzet veren', planet:'gunes'},
+  {tr:'El-Basîr', ar:'بصير', anlam:'Her şeyi gören', planet:'gunes'},
+  {tr:'El-Hakem', ar:'حكم', anlam:'Mutlak adaletle hükmeden', planet:'gunes'},
+  {tr:'El-Adl', ar:'عدل', anlam:'Tam adaletli olan', planet:'gunes'},
+  {tr:'El-Gafûr', ar:'غفور', anlam:'Çok bağışlayıcı', planet:'gunes'},
+  {tr:'El-Aliyy', ar:'علي', anlam:'Yüceliği her şeyin üstünde olan', planet:'gunes'},
+  {tr:'El-Hafîz', ar:'حفيظ', anlam:'Koruyup gözeten', planet:'gunes'},
+  {tr:'El-Mukît', ar:'مقيت', anlam:'Her şeyin rızkını takdir eden', planet:'gunes'},
+  {tr:'El-Celîl', ar:'جليل', anlam:'Azamet ve büyüklük sahibi', planet:'gunes'},
+  {tr:'El-Bâis', ar:'باعث', anlam:'Ölüleri diriltip kaldıran', planet:'gunes'},
+  {tr:'El-Muhsî', ar:'محصي', anlam:'Her şeyi sayıp bilen', planet:'gunes'},
+  {tr:'El-Hayy', ar:'حي', anlam:'Gerçek ve ebedî hayat sahibi', planet:'gunes'},
+  {tr:'El-Kâdir', ar:'قادر', anlam:'Her şeye gücü yeten', planet:'gunes'},
+  {tr:'El-Muktedir', ar:'مقتدر', anlam:'Kudretiyle her şeyi yapan', planet:'gunes'},
+  {tr:'El-Evvel', ar:'اول', anlam:'Varlığının başlangıcı olmayan', planet:'gunes'},
+  {tr:'El-Vâlî', ar:'والي', anlam:'Kâinatı yöneten', planet:'gunes'},
+  {tr:'El-Afüvv', ar:'عفو', anlam:'Affı çok bol olan', planet:'gunes'},
+  {tr:"Zü'l-Celâli ve'l İkrâm", ar:'ذو الجلال والإكرام', anlam:'Yücelik ve ikram sahibi', planet:'gunes'},
+  {tr:'El-Ganiyy', ar:'غني', anlam:'Sonsuz zengin, hiçbir şeye ihtiyacı olmayan', planet:'gunes'},
+  {tr:'El-Mâni', ar:'مانع', anlam:'Zararı önleyen', planet:'gunes'},
+  {tr:'En-Nûr', ar:'نور', anlam:'Âlemleri nurlandıran', planet:'gunes'},
+  {tr:'El-Hâdî', ar:'هادي', anlam:'Doğru yola ileten', planet:'gunes'},
+  {tr:'El-Bâkî', ar:'باقي', anlam:'Varlığı sonsuza dek süren', planet:'gunes'},
+  {tr:'Er-Reşîd', ar:'رشيد', anlam:'Doğru yolu gösteren', planet:'gunes'},
+  {tr:'Es-Sabûr', ar:'صبور', anlam:'Çok sabırlı olan', planet:'gunes'},
+  // JÜPİTER (Müşteri) — Perşembe
+  {tr:'El-Kuddûs', ar:'قدوس', anlam:'Her türlü kusurdan uzak, tertemiz', planet:'jupiter'},
+  {tr:'El-Müheymin', ar:'مهيمن', anlam:'Her şeyi gözetip koruyan', planet:'jupiter'},
+  {tr:'El-Mütekebbir', ar:'متكبر', anlam:'Büyüklüğünde eşi olmayan', planet:'jupiter'},
+  {tr:'El-Kahhâr', ar:'قهار', anlam:'Karşı koyanları kahreden', planet:'jupiter'},
+  {tr:'El-Alîm', ar:'عليم', anlam:'Her şeyi bilen', planet:'jupiter'},
+  {tr:'El-Kâbıd', ar:'قابض', anlam:'Dilediğinde daraltan', planet:'jupiter'},
+  {tr:'Es-Semî', ar:'سميع', anlam:'Her sesi işiten', planet:'jupiter'},
+  {tr:'El-Kebîr', ar:'كبير', anlam:'Büyüklükte eşsiz olan', planet:'jupiter'},
+  {tr:'El-Mucîb', ar:'مجيب', anlam:'Dua edenlere karşılık veren', planet:'jupiter'},
+  {tr:'Eş-Şehîd', ar:'شهيد', anlam:'Her şeye şahit olan', planet:'jupiter'},
+  {tr:'El-Hamîd', ar:'حميد', anlam:'Övgüye en çok layık olan', planet:'jupiter'},
+  {tr:'El-Mübdi', ar:'مبدئ', anlam:'Varlıkları ilk yaratan', planet:'jupiter'},
+  {tr:'El-Kayyûm', ar:'قيوم', anlam:'Her şeyi ayakta tutan', planet:'jupiter'},
+  {tr:'Es-Samed', ar:'صمد', anlam:'Hiçbir şeye ihtiyacı olmayan', planet:'jupiter'},
+  {tr:'Et-Tevvâb', ar:'تواب', anlam:'Tövbeleri çok kabul eden', planet:'jupiter'},
+  {tr:'El-Muksit', ar:'مقسط', anlam:'Adaleti tam yerine getiren', planet:'jupiter'},
+  {tr:'El-Câmi', ar:'جامع', anlam:'Dağınık şeyleri toplayan', planet:'jupiter'},
+  {tr:'El-Bedî', ar:'بديع', anlam:'Eşi olmadan yaratan', planet:'jupiter'},
+  // VENÜS (Zühre) — Cuma
+  {tr:"El-Mü'min", ar:'مؤمن', anlam:'Güven ve emniyet veren', planet:'venus'},
+  {tr:'El-Gaffâr', ar:'غفار', anlam:'Günahları tekrar tekrar bağışlayan', planet:'venus'},
+  {tr:'El-Vehhâb', ar:'وهاب', anlam:'Karşılıksız çok bağışta bulunan', planet:'venus'},
+  {tr:'Er-Rezzâk', ar:'رزاق', anlam:'Tüm canlıların rızkını veren', planet:'venus'},
+  {tr:'El-Latîf', ar:'لطيف', anlam:'İncelikleri bilen, lütufkâr', planet:'venus'},
+  {tr:'Eş-Şekûr', ar:'شكور', anlam:'Az amele çok mükâfat veren', planet:'venus'},
+  {tr:'El-Hasîb', ar:'حسيب', anlam:'Yeterli, hesap soran', planet:'venus'},
+  {tr:'El-Kerîm', ar:'كريم', anlam:'Çok cömert, ikram sahibi', planet:'venus'},
+  {tr:'Er-Rakîb', ar:'رقيب', anlam:'Her şeyi gözetip izleyen', planet:'venus'},
+  {tr:'El-Mecîd', ar:'مجيد', anlam:'Şanı ve şerefi yüce olan', planet:'venus'},
+  {tr:'El-Vekîl', ar:'وكيل', anlam:'Kullarının işlerini üstlenen', planet:'venus'},
+  {tr:'El-Metîn', ar:'متين', anlam:'Gücü sarsılmaz olan', planet:'venus'},
+  {tr:'El-Muhyî', ar:'محيي', anlam:'Can veren, dirilten', planet:'venus'},
+  {tr:'El-Mâcid', ar:'ماجد', anlam:'Şan ve şeref sahibi', planet:'venus'},
+  {tr:'El-Berr', ar:'بر', anlam:'İyilik ve lütuf sahibi', planet:'venus'},
+  {tr:'El-Muğnî', ar:'مغني', anlam:'Dilediğini zengin eden', planet:'venus'},
+  {tr:'El-Vâris', ar:'وارث', anlam:'Her şeyin son sahibi', planet:'venus'},
+  // MARS (Merih) — Salı
+  {tr:'El-Azîz', ar:'عزيز', anlam:'Karşı durulamaz güç ve şerefe sahip', planet:'mars'},
+  {tr:'El-Cebbâr', ar:'جبار', anlam:'İradesini yürüten, eksikleri tamamlayan', planet:'mars'},
+  {tr:'El-Müzill', ar:'مذل', anlam:'Dilediğini alçaltan', planet:'mars'},
+  {tr:'El-Kaviyy', ar:'قوي', anlam:'Sınırsız güç sahibi', planet:'mars'},
+  {tr:'El-Veliyy', ar:'ولي', anlam:'Dostlarına yardım eden', planet:'mars'},
+  {tr:'El-Mümît', ar:'مميت', anlam:'Ölümü yaratan', planet:'mars'},
+  {tr:'El-Vâhid', ar:'واحد', anlam:'Bir ve eşsiz olan', planet:'mars'},
+  {tr:'El-Ehad', ar:'احد', anlam:'Tek olan', planet:'mars'},
+  {tr:'El-Âhir', ar:'اخر', anlam:'Varlığının sonu olmayan', planet:'mars'},
+  {tr:'El-Müntekim', ar:'منتقم', anlam:'Zalimlerden hesap soran', planet:'mars'},
+  {tr:'Ed-Dârr', ar:'ضار', anlam:'Zarar verecek şeyleri de yaratan', planet:'mars'},
+  // AY (Kamer) — Pazartesi
+  {tr:'El-Musavvir', ar:'مصور', anlam:'Yarattıklarına şekil veren', planet:'ay'},
+  {tr:'El-Habîr', ar:'خبير', anlam:"Her şeyin iç yüzünden haberdar olan", planet:'ay'},
+  {tr:'El-Vâsi', ar:'واسع', anlam:'İlmi ve rahmeti her şeyi kuşatan', planet:'ay'},
+  {tr:'El-Hakîm', ar:'حكيم', anlam:'Her işi hikmetle yapan', planet:'ay'},
+  {tr:'El-Vedûd', ar:'ودود', anlam:'Çok seven ve sevilen', planet:'ay'},
+  {tr:'El-Bâtın', ar:'باطن', anlam:'Hakikati akılla kavranamayan, gizli', planet:'ay'},
+  // MERKÜR (Utarid) — Çarşamba
+  {tr:'El-Fettâh', ar:'فتاح', anlam:'Hayır kapılarını açan', planet:'merkur'},
+  {tr:'El-Azîm', ar:'عظيم', anlam:'Büyüklüğü sınırsız olan', planet:'merkur'},
+  {tr:'El-Muîd', ar:'معيد', anlam:'Yarattıklarını yeniden var eden', planet:'merkur'},
+  {tr:'Er-Raûf', ar:'رؤوف', anlam:'Çok şefkatli, esirgeyici', planet:'merkur'},
+  {tr:"Mâlikü'l-Mülk", ar:'مالك الملك', anlam:'Mülkün gerçek sahibi', planet:'merkur'},
+  // SATÜRN (Zühal) — Cumartesi
+  {tr:'El-Hafîz', ar:'حفيظ', anlam:'Koruyup gözeten', planet:'saturn'},
+  {tr:'El-Halîm', ar:'حليم', anlam:'Hemen cezalandırmayan', planet:'saturn'},
+  {tr:'El-Vâcid', ar:'واجد', anlam:'İstediğini bulan', planet:'saturn'},
+  {tr:'El-Mukaddim', ar:'مقدم', anlam:'Dilediğini öne alan', planet:'saturn'},
+  {tr:'El-Muahhir', ar:'مؤخر', anlam:'Dilediğini geri bırakan', planet:'saturn'},
+  {tr:'Ez-Zâhir', ar:'ظاهر', anlam:'Varlığı apaçık delillerle bilinen', planet:'saturn'},
+  {tr:'El-Müteâlî', ar:'متعالي', anlam:'Her şeyden yüce olan', planet:'saturn'},
+  {tr:'En-Nûr', ar:'نور', anlam:'Hidayet kaynağı', planet:'saturn'},
 ];
 
-const HOURS = [
- {label:'Gece yarısından sonraki ilk saatler (00:00–02:00)', tavsiye:'Tefekkür, tövbe ve sükûnet zikirleri için uygundur.'},
- {label:'Seher vakti (02:00–05:00)', tavsiye:'Kabul vaktine yakın olduğu için dua ve zikir en faziletli saatlerdendir.'},
- {label:'Sabah (05:00–08:00)', tavsiye:'Güne başlarken bereket ve rızık niyetiyle uygundur.'},
- {label:'Kuşluk vakti (08:00–11:00)', tavsiye:'İş, ilim ve hareket gerektiren niyetler için uygundur.'},
- {label:'Öğleye yakın (11:00–13:00)', tavsiye:'Denge ve karar verme niyetleri için uygundur.'},
- {label:'Öğleden sonra (13:00–16:00)', tavsiye:'Sabır ve devamlılık isteyen niyetler için uygundur.'},
- {label:'İkindi sonrası (16:00–18:00)', tavsiye:'Şükür ve hamd içerikli zikirler için uygundur.'},
- {label:'Akşam (18:00–20:00)', tavsiye:'Gönül yumuşaması ve sevgi niyetleri için uygundur.'},
- {label:'Yatsı vakti (20:00–22:00)', tavsiye:'Koruma ve esenlik niyetleri için uygundur.'},
- {label:'Gece (22:00–00:00)', tavsiye:'Huzur, sükûnet ve teslimiyet zikirleri için uygundur.'},
-];
+const PLANET_INFO = {
+  gunes:  { gun:'Pazar',      ad:'Güneş',  saat:'Sabah saatleri (yaklaşık 06:00–09:00)' },
+  ay:     { gun:'Pazartesi',  ad:'Ay',     saat:'Gece saatleri (yaklaşık 22:00–01:00)' },
+  mars:   { gun:'Salı',       ad:'Merih',  saat:'İkindi vakti (yaklaşık 15:00–17:30)' },
+  merkur: { gun:'Çarşamba',   ad:'Utarid', saat:'Kuşluk vakti (yaklaşık 09:00–11:30)' },
+  jupiter:{ gun:'Perşembe',   ad:'Müşteri',saat:'Öğle vakti (yaklaşık 12:00–14:00)' },
+  venus:  { gun:'Cuma',       ad:'Zühre',  saat:'Akşam vakti (yaklaşık 18:00–20:00)' },
+  saturn: { gun:'Cumartesi',  ad:'Zühal',  saat:'Öğle ile ikindi arası (mâ-beyn, yaklaşık 14:00–15:30)' },
+};
+
+function findClosestEsma(total){
+  let bestDiff = Infinity;
+  let matches = [];
+  for (const e of ESMA99) {
+    const val = abjadValue(e.ar);
+    const diff = Math.abs(val - total);
+    if (diff < bestDiff) { bestDiff = diff; matches = [{ ...e, value: val }]; }
+    else if (diff === bestDiff) { matches.push({ ...e, value: val }); }
+  }
+  return matches;
+}
 
 document.querySelectorAll('#systemSeg button').forEach(btn=>{
   btn.addEventListener('click', ()=>{
@@ -313,19 +360,26 @@ document.getElementById('calcBtn').addEventListener('click', ()=>{
     lettersBox.appendChild(div);
   });
 
-  const esma = pickEsma(total);
+  const matches = findClosestEsma(total);
+  const namesHtml = matches.map(e =>
+    '<b style="color:var(--gold-bright);font-size:16px;">' + e.tr + '</b> <span class="muted">(' + e.value + ')</span> — ' +
+    '<span class="muted">' + e.anlam + '</span>'
+  ).join('<br>');
   document.getElementById('zikirBox').innerHTML =
-    '<b style="color:var(--gold-bright);font-size:16px;">' + esma[0] + '</b><br>' +
-    '<span class="muted">' + esma[1] + '</span><br><br>' +
-    'Bu ismi günlük olarak <b>' + total + '</b> defa veya kolayınıza gelen bir sayıda (örn. 33, 99) zikretmeniz tavsiye edilir.';
+    namesHtml + '<br><br>' +
+    (matches.length > 1 ? 'Bu sayıya birden fazla esma eşit yakınlıkta denk geliyor; dilediğinizi seçebilirsiniz.<br><br>' : '') +
+    'Bu ismi/isimleri günlük olarak <b>' + total + '</b> defa zikretmeniz tavsiye edilir.';
 
-  const day = DAYS[total % 7];
-  document.getElementById('dayBox').innerHTML =
-    '<b style="color:var(--gold-bright);">' + day.name + '</b> <span class="muted">(' + day.planet + ' günü)</span><br>' + day.tavsiye;
+  const planets = [...new Set(matches.map(e => e.planet))];
+  document.getElementById('dayBox').innerHTML = planets.map(p => {
+    const info = PLANET_INFO[p];
+    return '<b style="color:var(--gold-bright);">' + info.gun + '</b> <span class="muted">(' + info.ad + ' günü)</span>';
+  }).join(' veya ') + '<br>Esmanın ait olduğu gezegen tabiatına göre en uygun zikir günü budur.';
 
-  const hour = HOURS[total % 10];
-  document.getElementById('hourBox').innerHTML =
-    '<b style="color:var(--gold-bright);">' + hour.label + '</b><br>' + hour.tavsiye;
+  document.getElementById('hourBox').innerHTML = planets.map(p => {
+    const info = PLANET_INFO[p];
+    return '<b style="color:var(--gold-bright);">' + info.saat + '</b>';
+  }).join(' veya ') + '<br>Bu saat aralığı genel bir yaklaşımdır; bulunduğunuz yerin gün doğumu/batımına göre gezegen saatleri kaymalar gösterebilir.';
 
   document.getElementById('result').style.display = 'block';
   document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
